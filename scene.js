@@ -708,13 +708,13 @@ window.WorkoutScene = (function () {
   }
 
   function drawHipMachine(hm, pushBox, pushCylinder) {
-    // Front weight-stack tower + pin
-    pushBox([0, 0.68, 0.82], [1, 0, 0], [0, 1, 0], [0, 0, 1], 0.18, 0.66, 0.13, PAL.steelDark, 0.05);
-    pushBox([0, 0.66, 0.70], [1, 0, 0], [0, 1, 0], [0, 0, 1], 0.14, 0.56, 0.03, PAL.stack, 0.04);
-    pushCylinder([0.16, 0.66, 0.78], [0.21, 0.66, 0.78], 0.014, 0.014, 6, PAL.coral, 0.03);
+    // Front weight-stack tower + pin (placed cleanly forward so legs stay visible)
+    pushBox([0, 0.59, 0.90], [1, 0, 0], [0, 1, 0], [0, 0, 1], 0.17, 0.57, 0.12, PAL.steelDark, 0.05);
+    pushBox([0, 0.57, 0.79], [1, 0, 0], [0, 1, 0], [0, 0, 1], 0.13, 0.48, 0.03, PAL.stack, 0.04);
+    pushCylinder([0.15, 0.57, 0.86], [0.20, 0.57, 0.86], 0.014, 0.014, 6, PAL.coral, 0.03);
 
     // Lower connecting frame + under-seat cam drum
-    pushBox([0, 0.04, 0.28], [1, 0, 0], [0, 1, 0], [0, 0, 1], 0.055, 0.035, 0.54, PAL.steel, 0.05);
+    pushBox([0, 0.04, 0.33], [1, 0, 0], [0, 1, 0], [0, 0, 1], 0.055, 0.035, 0.59, PAL.steel, 0.05);
     pushBox([0, 0.04, -0.26], [1, 0, 0], [0, 1, 0], [0, 0, 1], 0.23, 0.03, 0.04, PAL.steel, 0.05);
     pushCylinder([0, 0.12, -0.02], [0, 0.22, -0.02], 0.11, 0.11, 10, PAL.steelDark, 0.04);
 
@@ -733,7 +733,7 @@ window.WorkoutScene = (function () {
     pushCylinder([-0.27, 0.44, -0.03], [-0.27, 0.49, 0.10], 0.016, 0.016, 6, PAL.rubber, 0.02);
 
     // Front cantilevered support bar for lean-forward variation
-    pushCylinder([0, 0.72, 0.72], [0, 0.72, 0.44], 0.022, 0.022, 6, PAL.steelDark, 0.04);
+    pushCylinder([0, 0.72, 0.80], [0, 0.72, 0.44], 0.022, 0.022, 6, PAL.steelDark, 0.04);
     pushCylinder([-0.20, 0.72, 0.44], [0.20, 0.72, 0.44], 0.018, 0.018, 6, PAL.rubber, 0.02);
 
     // Pivoting leg swing arms, footrest pegs & reversible thigh pads

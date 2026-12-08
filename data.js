@@ -203,7 +203,7 @@ window.WORKOUT_DATA = (function () {
           weight: "20–30 kg 插片",
           equipment: "坐姿髋外展/内收机 · 侧臀与上臀",
           apparatus: "hip_machine",
-          defaultView: { yaw: 0.78, pitch: 0.30, zoom: 0.96 },
+          defaultView: { yaw: 1.06, pitch: 0.42, zoom: 0.96 },
           muscles: ["glutes"],
           muscleNote: "珊瑚色高亮侧臀与臀中肌区域；「直背练侧臀」改善假胯宽，「微前倾练上臀」增加臀上缘饱满度。",
           variants: [
@@ -296,7 +296,7 @@ window.WORKOUT_DATA = (function () {
           weight: "15–25 kg 插片",
           equipment: "坐姿髋外展/内收机 · 大腿内侧",
           apparatus: "hip_machine",
-          defaultView: { yaw: 0.62, pitch: 0.32, zoom: 0.96 },
+          defaultView: { yaw: 1.02, pitch: 0.44, zoom: 0.96 },
           muscles: ["inner_thigh"],
           muscleNote: "珊瑚色高亮大腿内侧内收肌群，做完 03 原地翻转挡板就能直接开练，专门收紧大腿内侧松弛感。",
           variants: null,
