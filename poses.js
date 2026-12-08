@@ -299,116 +299,141 @@ window.WORKOUT_POSES = (function () {
       };
     },
 
-    // 3. 训练凳保加利亚分腿蹲
-    "bulgarian-split-squat": function (t, variant, fault) {
+    // 3. 轻哑铃登阶上凳
+    "bench-step-up": function (t, variant, fault) {
       var p = easeCycle(t);
-      var isRightFront = variant === "right";
-      var sign = isRightFront ? -1 : 1; // +1 means left leg front
-      var leanBack = fault === "lean_back";
+      var isRightLead = variant === "right";
+      var sign = isRightLead ? -1 : 1; // +1 means left foot steps onto bench
+      var valgus = fault === "knee_valgus";
+      var backPush = fault === "back_push";
 
-      var py = lerp(0.84, 0.52, p);
-      var pz = lerp(0.16, 0.12, p);
-      var pitch = leanBack ? lerp(-0.10, -0.18, p) : lerp(0.16, 0.28, p);
+      var py = lerp(0.85, 1.25, p);
+      var pz = lerp(0.08, 0.46, p);
+      var pitch = backPush ? lerp(-0.06, -0.02, p) : lerp(0.22, 0.04, p);
 
       var f = buildBodyFrame({
-        pelvis: [0, py, pz],
+        pelvis: [lerp(0, 0.03 * sign, p), py, pz],
         pitch: pitch,
-        headPitch: -pitch * 0.7
+        headPitch: -pitch * 0.65
       });
       var j = f.joints;
 
-      var frontFoot = [0.13 * sign, 0, 0.42];
-      var backFoot = [-0.13 * sign, 0.37, -0.36];
-      var valgus = fault === "knee_valgus" ? lerp(0, -0.24 * sign, p) : 0;
+      var leadFoot = [0.13 * sign, 0.405, 0.46];
+      var trailFoot = [
+        -0.13 * sign,
+        lerp(0, 0.42, p) + Math.sin(p * Math.PI) * 0.08,
+        lerp(-0.02, 0.44, smooth(p))
+      ];
 
-      var fAnkle = [frontFoot[0], 0.06, frontFoot[2]];
-      var bAnkle = [backFoot[0], backFoot[1] + 0.04, backFoot[2]];
-
-      var fHip = sign > 0 ? j.lHip : j.rHip;
-      var bHip = sign > 0 ? j.rHip : j.lHip;
-      var fIK = solveTwoBoneIK(fHip, fAnkle, SEG.thigh, SEG.shin, [0.12 * sign + valgus, 0.25, 0.98]);
-      var bIK = solveTwoBoneIK(bHip, bAnkle, SEG.thigh, SEG.shin, [-0.08 * sign, -0.3, 0.92]);
+      var poleValgus = valgus ? lerp(-0.12 * sign, -0.26 * sign, p) : 0;
+      var trailHeel = backPush ? Math.sin(p * Math.PI) * 0.09 : 0;
 
       if (sign > 0) {
-        j.lKnee = fIK.mid; j.lAnkle = fIK.end;
-        j.rKnee = bIK.mid; j.rAnkle = bIK.end;
-        j.lToe = add([fIK.end[0], 0.02, fIK.end[2]], [0, 0, SEG.footLen]);
-        j.rToe = add([bIK.end[0], backFoot[1], bIK.end[2]], [0, -0.05, -0.12]);
+        applyLegs(
+          j, leadFoot, trailFoot,
+          [0.05, 0, 1], [-0.05, 0, 1],
+          [0.14 + poleValgus, 0.25, 0.96], [-0.10, 0.2, 0.96],
+          0, trailHeel
+        );
       } else {
-        j.rKnee = fIK.mid; j.rAnkle = fIK.end;
-        j.lKnee = bIK.mid; j.lAnkle = bIK.end;
-        j.rToe = add([fIK.end[0], 0.02, fIK.end[2]], [0, 0, SEG.footLen]);
-        j.lToe = add([bIK.end[0], backFoot[1], bIK.end[2]], [0, -0.05, -0.12]);
+        applyLegs(
+          j, trailFoot, leadFoot,
+          [0.05, 0, 1], [-0.05, 0, 1],
+          [0.10, 0.2, 0.96], [-0.14 + poleValgus, 0.25, 0.96],
+          trailHeel, 0
+        );
       }
-      j.lFoot = lerp3(j.lAnkle, j.lToe, 0.5);
-      j.rFoot = lerp3(j.rAnkle, j.rToe, 0.5);
 
-      var lHand = [j.lShoulder[0] + 0.04, j.lShoulder[1] - 0.45, j.lShoulder[2] + 0.02];
-      var rHand = [j.rShoulder[0] - 0.04, j.rShoulder[1] - 0.45, j.rShoulder[2] + 0.02];
+      var lHand = [j.lShoulder[0] + 0.04, j.lShoulder[1] - 0.45, j.lShoulder[2] + 0.03];
+      var rHand = [j.rShoulder[0] - 0.04, j.rShoulder[1] - 0.45, j.rShoulder[2] + 0.03];
       applyArms(j, lHand, rHand, [0.25, 0, -0.6], [-0.25, 0, -0.6]);
 
       return {
         joints: j,
         props: {
-          bench: { type: "flat", pos: [0, 0, -0.50], yaw: Math.PI / 2 },
+          bench: { type: "flat", pos: [0, 0, 0.48], yaw: Math.PI / 2 },
           dumbbells: [
             makeDumbbellAt(j.lHand, [0, 0, 1], false),
             makeDumbbellAt(j.rHand, [0, 0, 1], false)
           ]
         },
         cables: [],
-        faultJoints: fault === "knee_valgus" ? [sign > 0 ? "lKnee" : "rKnee"] : (leanBack ? ["chest", "waist"] : []),
-        cameraTarget: [0, 0.68, 0.02]
+        faultJoints: valgus
+          ? [sign > 0 ? "lKnee" : "rKnee"]
+          : (backPush ? [sign > 0 ? "rAnkle" : "lAnkle", "chest"] : []),
+        cameraTarget: [0, 0.92, 0.24]
       };
     },
 
-    // 4. 凳上负重臀桥
-    "bench-hip-thrust": function (t, variant, fault) {
+    // 4. 龙门架站姿绳索侧踢
+    "cable-hip-abduction": function (t, variant, fault) {
       var p = easeCycle(t);
-      var hyper = fault === "lumbar_hyper";
-      var chinUp = fault === "chin_up";
+      var isRightKick = variant === "right";
+      var sign = isRightKick ? -1 : 1; // +1 = left leg kicks to +X, tower on -X
+      var torsoLean = fault === "torso_lean";
+      var toeOut = fault === "toe_turn_out";
 
-      // Shoulder blades pivot on bench top (y = 0.40, z = -0.34)
-      var shPivotY = 0.42;
-      var shPivotZ = -0.30;
-      var torsoLen = SEG.pelvisToWaist + SEG.waistToChest; // 0.39
-
-      // Angle of torso from horizontal: starts angled down (-0.75 rad), thrusts to flat (0.04) or hyper (0.28)
-      var torsoPitchFromHoriz = lerp(-0.68, hyper ? 0.30 : 0.03, p);
-      var pelvisY = shPivotY + Math.sin(torsoPitchFromHoriz) * torsoLen;
-      var pelvisZ = shPivotZ + Math.cos(torsoPitchFromHoriz) * torsoLen;
-
-      // Body frame pitch: supine (-PI/2) tilted by torsoPitchFromHoriz
-      var framePitch = -Math.PI / 2 - torsoPitchFromHoriz;
-      var flex = hyper ? lerp(0, -0.34, p) : 0;
+      var roll = torsoLean ? lerp(0, -0.28 * sign, p) : 0;
 
       var f = buildBodyFrame({
-        pelvis: [0, pelvisY, pelvisZ],
-        pitch: framePitch,
-        spineFlex: flex,
-        headPitch: chinUp ? -0.42 : 0.48
+        pelvis: [0, 0.87, 0],
+        pitch: 0.03,
+        roll: roll,
+        headPitch: -0.02
       });
       var j = f.joints;
 
-      // Feet planted forward at z = 0.56
-      applyLegs(
-        j, [0.13, 0, 0.58], [-0.13, 0, 0.58],
-        [0.06, 0, 1], [-0.06, 0, 1],
-        [0.12, 0.9, 0.25], [-0.12, 0.9, 0.25]
-      );
+      var supFoot = [-0.12 * sign, 0, 0];
+      var kickFootStart = [0.12 * sign, 0.04, 0.05];
+      var kickFootEnd = [0.56 * sign, toeOut ? 0.42 : 0.30, 0.05];
+      var kickFoot = lerp3(kickFootStart, kickFootEnd, p);
 
-      var bellPos = add(j.pelvis, [0, 0.09, 0.03]);
-      applyArms(j, add(bellPos, [0.11, 0, 0]), add(bellPos, [-0.11, 0, 0]), [0.4, 0.2, -0.6], [-0.4, 0.2, -0.6]);
+      var kickToeDir = toeOut
+        ? lerp3([0.12 * sign, 0, 1], [0.85 * sign, 0.25, 0.4], p)
+        : [0.10 * sign, 0, 1];
 
+      if (sign > 0) {
+        applyLegs(
+          j, kickFoot, supFoot,
+          kickToeDir, [0, 0, 1],
+          [0.12, 0.15, 0.98], [-0.08, 0.15, 0.98]
+        );
+      } else {
+        applyLegs(
+          j, supFoot, kickFoot,
+          [0, 0, 1], kickToeDir,
+          [0.08, 0.15, 0.98], [-0.12, 0.15, 0.98]
+        );
+      }
+
+      // Inner hand grasps cable tower upright; outer hand rests near hip
+      var towerHand = [-0.48 * sign, 1.08, 0];
+      var hipHand = [0.23 * sign, 0.90, 0.04];
+      if (sign > 0) {
+        applyArms(j, hipHand, towerHand, [0.55, -0.1, -0.4], [-0.35, -0.1, -0.4]);
+      } else {
+        applyArms(j, towerHand, hipHand, [0.35, -0.1, -0.4], [-0.55, -0.1, -0.4]);
+      }
+
+      var kickAnkle = sign > 0 ? j.lAnkle : j.rAnkle;
+      var pulleyPos = [-0.46 * sign, 0.14, 0];
       return {
         joints: j,
         props: {
-          bench: { type: "flat", pos: [0, 0, -0.48], yaw: Math.PI / 2 },
-          dumbbells: [{ pos: bellPos, axis: [1, 0, 0], radius: 0.064, width: 0.23, heavy: true }]
+          cableTower: {
+            type: "low",
+            sideAxis: "x",
+            pos: [-0.56 * sign, 0, 0],
+            pulleyPos: pulleyPos
+          }
         },
-        cables: [],
-        faultJoints: hyper ? ["waist", "pelvis"] : (chinUp ? ["head", "neck"] : []),
-        cameraTarget: [0, 0.44, 0.08]
+        cables: [
+          { from: pulleyPos, to: kickAnkle, handle: "strap" }
+        ],
+        faultJoints: torsoLean
+          ? ["waist", "lShoulder", "rShoulder"]
+          : (toeOut ? [sign > 0 ? "lFoot" : "rFoot", sign > 0 ? "lAnkle" : "rAnkle"] : []),
+        cameraTarget: [-0.08 * sign, 0.82, 0]
       };
     },
 

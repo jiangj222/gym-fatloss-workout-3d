@@ -659,6 +659,21 @@ window.WorkoutScene = (function () {
   function drawCableTower(tower, pushBox, pushCylinder) {
     var p = tower.pos;
     var pull = tower.pulleyPos;
+
+    if (tower.sideAxis === "x") {
+      var uprightX = p[0] >= 0 ? p[0] + 0.08 : p[0] - 0.08;
+      var stackOffsetX = p[0] >= 0 ? 0.11 : -0.11;
+
+      pushBox([uprightX, 1.04, p[2]], [1, 0, 0], [0, 1, 0], [0, 0, 1], 0.055, 1.02, 0.055, PAL.steelDark, 0.04);
+      pushBox([p[0], 0.03, p[2]], [1, 0, 0], [0, 1, 0], [0, 0, 1], 0.28, 0.025, 0.28, PAL.steel, 0.05);
+      pushBox([uprightX + stackOffsetX, 0.65, p[2]], [1, 0, 0], [0, 1, 0], [0, 0, 1], 0.075, 0.42, 0.11, PAL.stack, 0.05);
+
+      var sideArmBase = [uprightX, pull[1], p[2]];
+      pushCylinder(sideArmBase, pull, 0.026, 0.026, 6, PAL.steel, 0.03);
+      pushCylinder(add(pull, [0, 0, -0.02]), add(pull, [0, 0, 0.02]), 0.042, 0.042, 8, PAL.coral, 0.02);
+      return;
+    }
+
     var uprightZ = p[2] >= 0 ? p[2] + 0.14 : p[2] - 0.14;
 
     // Main vertical frame + weight stack

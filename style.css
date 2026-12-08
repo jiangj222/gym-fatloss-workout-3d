@@ -493,6 +493,40 @@ button, input, select {
   flex-shrink: 0;
 }
 
+.cue-label.cardio {
+  color: #bcefdc;
+  background: var(--ok-bg);
+  border: 1px solid rgba(111, 211, 168, 0.35);
+}
+
+.plan-step-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 10px;
+}
+
+.plan-step-note,
+.cardio-order-note {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.day-cardio-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  background: var(--raised);
+  border: 1px solid rgba(111, 211, 168, 0.28);
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin-top: 14px;
+  font-size: 12.5px;
+}
+
 .day-progress-wrap {
   display: flex;
   align-items: center;
