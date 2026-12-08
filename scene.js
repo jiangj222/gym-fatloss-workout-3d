@@ -353,6 +353,10 @@ window.WorkoutScene = (function () {
         drawCableTower(props.cableTower, pushBox, pushCylinder);
       }
 
+      if (props.hipMachine) {
+        drawHipMachine(props.hipMachine, pushBox, pushCylinder);
+      }
+
       if (props.dumbbells) {
         for (var d = 0; d < props.dumbbells.length; d++) {
           drawDumbbell(props.dumbbells[d], pushCylinder);
@@ -700,6 +704,65 @@ window.WorkoutScene = (function () {
       pushBox([rsp[0], 0.18, rsp[2] + 0.02], [1, 0, 0], [0, 1, 0], [0, 0, 1], 0.04, 0.16, 0.04, PAL.steelDark, 0.03);
       // Footplate
       pushBox([0, 0.20, p[2] - 0.26], [1, 0, 0], [0, 0.9, -0.4], [0, 0.4, 0.9], 0.20, 0.12, 0.02, PAL.steel, 0.02);
+    }
+  }
+
+  function drawHipMachine(hm, pushBox, pushCylinder) {
+    // Front weight-stack tower + pin
+    pushBox([0, 0.68, 0.82], [1, 0, 0], [0, 1, 0], [0, 0, 1], 0.18, 0.66, 0.13, PAL.steelDark, 0.05);
+    pushBox([0, 0.66, 0.70], [1, 0, 0], [0, 1, 0], [0, 0, 1], 0.14, 0.56, 0.03, PAL.stack, 0.04);
+    pushCylinder([0.16, 0.66, 0.78], [0.21, 0.66, 0.78], 0.014, 0.014, 6, PAL.coral, 0.03);
+
+    // Lower connecting frame + under-seat cam drum
+    pushBox([0, 0.04, 0.28], [1, 0, 0], [0, 1, 0], [0, 0, 1], 0.055, 0.035, 0.54, PAL.steel, 0.05);
+    pushBox([0, 0.04, -0.26], [1, 0, 0], [0, 1, 0], [0, 0, 1], 0.23, 0.03, 0.04, PAL.steel, 0.05);
+    pushCylinder([0, 0.12, -0.02], [0, 0.22, -0.02], 0.11, 0.11, 10, PAL.steelDark, 0.04);
+
+    // Seat, angled backrest, side handles & front lean support bar
+    pushBox([0, 0.22, -0.14], [1, 0, 0], [0, 1, 0], [0, 0, 1], 0.045, 0.19, 0.045, PAL.steel, 0.04);
+    pushBox([0, 0.43, -0.04], [1, 0, 0], [0, 1, 0], [0, 0, 1], 0.17, 0.035, 0.19, PAL.cushion, 0.02);
+
+    var backAng = 0.24;
+    var bUp = [0, Math.cos(backAng), -Math.sin(backAng)];
+    var bNorm = [0, Math.sin(backAng), Math.cos(backAng)];
+    pushBox([0, 0.69, -0.27], [1, 0, 0], bUp, bNorm, 0.15, 0.23, 0.035, PAL.cushion, 0.03);
+    pushCylinder([0, 0.41, -0.22], [0, 0.78, -0.32], 0.028, 0.028, 6, PAL.steelDark, 0.04);
+
+    // Side seat handles
+    pushCylinder([0.27, 0.44, -0.03], [0.27, 0.49, 0.10], 0.016, 0.016, 6, PAL.rubber, 0.02);
+    pushCylinder([-0.27, 0.44, -0.03], [-0.27, 0.49, 0.10], 0.016, 0.016, 6, PAL.rubber, 0.02);
+
+    // Front cantilevered support bar for lean-forward variation
+    pushCylinder([0, 0.72, 0.72], [0, 0.72, 0.44], 0.022, 0.022, 6, PAL.steelDark, 0.04);
+    pushCylinder([-0.20, 0.72, 0.44], [0.20, 0.72, 0.44], 0.018, 0.018, 6, PAL.rubber, 0.02);
+
+    // Pivoting leg swing arms, footrest pegs & reversible thigh pads
+    var sides = [
+      { sign: 1, knee: hm.lKnee, foot: hm.lFoot },
+      { sign: -1, knee: hm.rKnee, foot: hm.rFoot }
+    ];
+    for (var s = 0; s < sides.length; s++) {
+      var sd = sides[s];
+      var sgn = sd.sign;
+      var pivotPt = [0.09 * sgn, 0.19, -0.02];
+      var footBase = [sd.foot[0], 0.09, sd.foot[2]];
+      var kneeBase = [sd.knee[0], 0.19, sd.knee[2]];
+
+      pushCylinder(pivotPt, kneeBase, 0.024, 0.024, 6, PAL.steel, 0.03);
+      pushCylinder(kneeBase, footBase, 0.022, 0.022, 6, PAL.steel, 0.03);
+
+      // Footrest peg
+      var pegIn = add(footBase, [-0.06 * sgn, 0, 0]);
+      var pegOut = add(footBase, [0.06 * sgn, 0, 0]);
+      pushCylinder(pegIn, pegOut, 0.018, 0.018, 6, PAL.rubber, 0.02);
+
+      // Thigh pad placed outside knee for abduction or inside knee for adduction
+      var thighDir = unit([sgn * Math.sin(hm.ang), 0, Math.cos(hm.ang)]);
+      var outNormal = [sgn * Math.cos(hm.ang), 0, -Math.sin(hm.ang)];
+      var padSide = hm.mode === "adduction" ? -1 : 1;
+      var padCenter = add(add(sd.knee, mul(thighDir, -0.07)), mul(outNormal, 0.078 * padSide));
+      pushCylinder([padCenter[0], 0.19, padCenter[2]], [padCenter[0], padCenter[1] - 0.03, padCenter[2]], 0.02, 0.02, 6, PAL.steelDark, 0.03);
+      pushBox(padCenter, outNormal, [0, 1, 0], thighDir, 0.026, 0.078, 0.095, PAL.cushion, 0.01);
     }
   }
 
